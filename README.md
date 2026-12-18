@@ -254,7 +254,7 @@ action_result.data.\*.pulse_info.pulses.\*.upvotes_count | numeric | | 0 |
 action_result.data.\*.pulse_info.pulses.\*.validator_count | numeric | | 0 |
 action_result.data.\*.pulse_info.pulses.\*.vote | numeric | | 0 |
 action_result.data.\*.pulse_info.pulses.\*.votes_count | numeric | | 0 |
-action_result.data.\*.pulse_info.references | string | `url` | http://www.test-traffic-analysis.net/2016/04/27/index2.html |
+action_result.data.\*.pulse_info.references.\* | string | `url` | http://www.test-traffic-analysis.net/2016/04/27/index2.html |
 action_result.data.\*.region | string | | CA |
 action_result.data.\*.related.\*.domain | string | | afefelov.com |
 action_result.data.\*.related.\*.related | string | | abuse@regtime.net |
@@ -469,9 +469,9 @@ action_result.data.\*.pulse_info.pulses.\*.upvotes_count | numeric | | 0 |
 action_result.data.\*.pulse_info.pulses.\*.validator_count | numeric | | 0 |
 action_result.data.\*.pulse_info.pulses.\*.vote | numeric | | 0 |
 action_result.data.\*.pulse_info.pulses.\*.votes_count | numeric | | 0 |
-action_result.data.\*.pulse_info.references | string | `url` | Emotet_IOCs_2-25-19.csv |
+action_result.data.\*.pulse_info.references.\* | string | `url` | Emotet_IOCs_2-25-19.csv |
 action_result.data.\*.region | string | | KA |
-action_result.data.\*.reputation | string | | |
+action_result.data.\*.reputation | numeric | | |
 action_result.data.\*.sections.\* | string | `url` | http_scans |
 action_result.data.\*.size | numeric | | 0 |
 action_result.data.\*.subdivision | string | | MH |
@@ -995,7 +995,7 @@ action_result.data.\*.pulse_info.pulses.\*.upvotes_count | numeric | | 0 |
 action_result.data.\*.pulse_info.pulses.\*.validator_count | numeric | | 0 |
 action_result.data.\*.pulse_info.pulses.\*.vote | numeric | | 0 |
 action_result.data.\*.pulse_info.pulses.\*.votes_count | numeric | | 0 |
-action_result.data.\*.pulse_info.references | string | `url` | http://www.test-traffic-analysis.net/2016/04/27/index2.html |
+action_result.data.\*.pulse_info.references.\* | string | `url` | http://www.test-traffic-analysis.net/2016/04/27/index2.html |
 action_result.data.\*.sections.\* | string | | analysis |
 action_result.data.\*.type | string | | sha1 |
 action_result.data.\*.type_title | string | | FileHash-SHA1 |
@@ -1137,7 +1137,7 @@ action_result.data.\*.pulse_info.pulses.\*.upvotes_count | numeric | | 0 |
 action_result.data.\*.pulse_info.pulses.\*.validator_count | numeric | | 0 |
 action_result.data.\*.pulse_info.pulses.\*.vote | numeric | | 0 |
 action_result.data.\*.pulse_info.pulses.\*.votes_count | numeric | | 0 |
-action_result.data.\*.pulse_info.references | string | `url` | https://test.abc.com/status/1098448852380725248 |
+action_result.data.\*.pulse_info.references.\* | string | `url` | https://test.abc.com/status/1098448852380725248 |
 action_result.data.\*.pulse_info.related.alienvault.unique_indicators | numeric | | 0 |
 action_result.data.\*.pulse_info.related.other.unique_indicators | numeric | | 2200 |
 action_result.data.\*.region | string | | 52 |

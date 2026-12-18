@@ -121,7 +121,7 @@ class IpReputationOutput(PermissiveActionOutput):
     postal_code: str | None = OutputField(example_values=["560100"])
     pulse_info: IpReputationPulseInfo | None = None
     region: str | None = OutputField(example_values=["KA"])
-    reputation: str | None = None
+    reputation: int | None = None
     sections: list[str] | None = OutputField(example_values=["http_scans"], cef_types=["url"])
     size: int | None = OutputField(example_values=[0])
     subdivision: str | None = OutputField(example_values=["MH"])

@@ -12,6 +12,8 @@
 # either express or implied. See the License for the specific language governing permissions
 # and limitations under the License.
 
+import subprocess
+import sys
 from unittest.mock import Mock
 
 import httpx2
@@ -32,6 +34,7 @@ from src.actions.reputation import (
     ip_reputation,
     url_reputation,
 )
+from src.app import display_pulses
 
 
 @pytest.fixture
@@ -62,7 +65,7 @@ def otx_response(monkeypatch):
 )
 def test_reputation_preserves_vendor_datapaths(action, params, endpoint, asset, otx_response):
     data = {
-        "pulse_info": {"pulses": [{"author": {"id": "12"}, "name": "Example", "new_field": True}]},
+        "pulse_info": {"references": [], "pulses": [{"author": {"id": "12"}, "name": "Example", "new_field": True}]},
         "new_root_field": {"nested": 1},
     }
     otx_response.return_value = httpx2.Response(200, json=data)
@@ -144,3 +147,23 @@ def test_widget_renders_general_response_with_missing_pulse_data():
 
     assert "alienvaultotx-app" in result
     assert "No Pulses Found" in result
+
+
+def test_platform_can_resolve_widget_in_fresh_interpreter():
+    subprocess.run(
+        [sys.executable, "-c", "import src; assert callable(src.app.display_pulses)"],
+        check=True,
+    )
+
+
+def test_view_with_platform_action_result():
+    action_result = Mock()
+    action_result.get_data.return_value = [{"pulse_info": {"count": 1, "pulses": [{"name": "Smoke pulse", "author": {"username": "tester"}}]}}]
+    action_result.get_param.return_value = {"ip": "192.0.2.1", "response_type": "general"}
+    context = {"QS": {}, "container": 1, "app": 1, "no_connection": False, "google_maps_key": False}
+
+    result = display_pulses("ip reputation", [({"total_objects": 1, "total_objects_successful": 1}, [action_result])], context)
+
+    assert context["prerender"]
+    assert "alienvaultotx-app" in result
+    assert "Smoke pulse" in result

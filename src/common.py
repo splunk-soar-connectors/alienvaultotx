@@ -205,7 +205,7 @@ class ReputationPulse(VendorSection):
 class PulseInfo(VendorSection):
     count: int | None = OutputField(example_values=[50])
     pulses: list[ReputationPulse] | None = None
-    references: str | None = OutputField(example_values=["http://www.test-traffic-analysis.net/2016/04/27/index2.html"], cef_types=["url"])
+    references: list[str] | None = OutputField(example_values=["http://www.test-traffic-analysis.net/2016/04/27/index2.html"], cef_types=["url"])
 
 
 class Related(VendorSection):
@@ -428,7 +428,7 @@ class PulseInfoReputationPulse(VendorSection):
 class IpReputationPulseInfo(VendorSection):
     count: int | None = OutputField(example_values=[5])
     pulses: list[PulseInfoReputationPulse] | None = None
-    references: str | None = OutputField(example_values=["Emotet_IOCs_2-25-19.csv"], cef_types=["url"])
+    references: list[str] | None = OutputField(example_values=["Emotet_IOCs_2-25-19.csv"], cef_types=["url"])
 
 
 class ResultUrlworker(VendorSection):
@@ -601,7 +601,7 @@ class FileReputationPulseInfoReputationPulse(VendorSection):
 class FileReputationPulseInfo(VendorSection):
     count: int | None = OutputField(example_values=[1])
     pulses: list[FileReputationPulseInfoReputationPulse] | None = None
-    references: str | None = OutputField(example_values=["http://www.test-traffic-analysis.net/2016/04/27/index2.html"], cef_types=["url"])
+    references: list[str] | None = OutputField(example_values=["http://www.test-traffic-analysis.net/2016/04/27/index2.html"], cef_types=["url"])
 
 
 class UrlReputationBaseIndicator(VendorSection):
@@ -725,7 +725,7 @@ class PulseInfoRelated(VendorSection):
 class UrlReputationPulseInfo(VendorSection):
     count: int | None = OutputField(example_values=[7])
     pulses: list[UrlReputationPulseInfoReputationPulse] | None = None
-    references: str | None = OutputField(example_values=["https://test.abc.com/status/1098448852380725248"], cef_types=["url"])
+    references: list[str] | None = OutputField(example_values=["https://test.abc.com/status/1098448852380725248"], cef_types=["url"])
     related: PulseInfoRelated | None = None
 
 
