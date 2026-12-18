@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 2.3.6 <br>
 Product Vendor: AlienVault <br>
 Product Name: AlienVault OTX <br>
-Minimum Product Version: 5.5.0
+Minimum Product Version: 7.0.0
 
 This app integrates with an instance of AlienVault OTX to perform investigative actions
 
@@ -41,19 +41,22 @@ VARIABLE | REQUIRED | TYPE | DESCRIPTION
 
 ### Supported Actions
 
-[test connectivity](#action-test-connectivity) - Validate the asset configuration for connectivity using supplied configuration <br>
+[test connectivity](#action-test-connectivity) - Validate the asset configuration for connectivity using supplied configuration. <br>
 [domain reputation](#action-domain-reputation) - Queries for domain reputation information <br>
 [ip reputation](#action-ip-reputation) - Queries for IP reputation information <br>
 [file reputation](#action-file-reputation) - Queries for file reputation information <br>
 [url reputation](#action-url-reputation) - Queries for URL reputation information <br>
-[get pulses](#action-get-pulses) - Get the pulse of the provided pulse ID
+[get pulses](#action-get-pulses) - Get the pulse of the provided pulse ID <br>
+[make request](#action-make-request) - Send an authenticated request to an AlienVault OTX API endpoint.
 
 ## action: 'test connectivity'
 
-Validate the asset configuration for connectivity using supplied configuration
+Validate the asset configuration for connectivity using supplied configuration.
 
 Type: **test** <br>
 Read only: **True**
+
+Basic test for app.
 
 #### Action Parameters
 
@@ -61,7 +64,12 @@ No parameters are required for this action
 
 #### Action Output
 
-No Output
+DATA PATH | TYPE | CONTAINS | EXAMPLE VALUES
+--------- | ---- | -------- | --------------
+action_result.status | string | | success failure |
+action_result.message | string | | |
+summary.total_objects | numeric | | 1 |
+summary.total_objects_successful | numeric | | 1 |
 
 ## action: 'domain reputation'
 
@@ -81,9 +89,10 @@ PARAMETER | REQUIRED | DESCRIPTION | TYPE | CONTAINS
 
 DATA PATH | TYPE | CONTAINS | EXAMPLE VALUES
 --------- | ---- | -------- | --------------
-action_result.status | string | | success failed |
-action_result.parameter.domain | string | `domain` `url` | test.abc.com |
-action_result.parameter.response_type | string | | general |
+action_result.status | string | | success failure |
+action_result.message | string | | |
+action_result.parameter.domain | string | `domain` `url` | |
+action_result.parameter.response_type | string | | |
 action_result.data.\*.accuracy_radius | numeric | | 50 |
 action_result.data.\*.actual_size | numeric | | 59581 |
 action_result.data.\*.alexa | string | `url` | http://www.test.com/siteinfo/test.abc.com |
@@ -99,7 +108,7 @@ action_result.data.\*.base_indicator.title | string | | |
 action_result.data.\*.base_indicator.type | string | | domain |
 action_result.data.\*.charset | numeric | | 0 |
 action_result.data.\*.city | string | | Gilroy |
-action_result.data.\*.city_data | boolean | | True |
+action_result.data.\*.city_data | boolean | | True False |
 action_result.data.\*.continent_code | string | | NA |
 action_result.data.\*.count | numeric | | 3 |
 action_result.data.\*.country_code | string | | US |
@@ -123,13 +132,13 @@ action_result.data.\*.false_positive.\*.report_date | string | | 2021-05-01T10:5
 action_result.data.\*.flag_title | string | | United States of America |
 action_result.data.\*.flag_url | string | | /assets/images/flags/us.png |
 action_result.data.\*.full_size | numeric | | 59581 |
-action_result.data.\*.has_next | boolean | | True |
+action_result.data.\*.has_next | boolean | | True False |
 action_result.data.\*.indicator | string | | test.abc.com |
 action_result.data.\*.latitude | numeric | | 37.0156 |
 action_result.data.\*.limit | numeric | | 10 |
 action_result.data.\*.longitude | numeric | | -121.5779 |
 action_result.data.\*.page_num | numeric | | 1 |
-action_result.data.\*.paged | boolean | | True |
+action_result.data.\*.paged | boolean | | True False |
 action_result.data.\*.passive_dns.\*.address | string | | 172.67.212.239 |
 action_result.data.\*.passive_dns.\*.asn | string | | AS13335 cloudflare |
 action_result.data.\*.passive_dns.\*.asset_type | string | | hostname |
@@ -250,7 +259,7 @@ action_result.data.\*.region | string | | CA |
 action_result.data.\*.related.\*.domain | string | | afefelov.com |
 action_result.data.\*.related.\*.related | string | | abuse@regtime.net |
 action_result.data.\*.related.\*.related_type | string | | email |
-action_result.data.\*.sections | string | `url` | http_scans |
+action_result.data.\*.sections.\* | string | `url` | http_scans |
 action_result.data.\*.size | numeric | | 625 |
 action_result.data.\*.subdivision | string | | CA |
 action_result.data.\*.type | string | | domain |
@@ -267,8 +276,7 @@ action_result.data.\*.validation.\*.message | string | | Rank: #29 |
 action_result.data.\*.validation.\*.name | string | | Popular Domain |
 action_result.data.\*.validation.\*.source | string | | Test |
 action_result.data.\*.whois | string | `url` | http://whois.domaintools.com/test.abc.com |
-action_result.summary.num_pulses | numeric | | 49 |
-action_result.message | string | | Successfully retrieved information for Domain |
+action_result.summary.num_pulses | numeric | | 0 1 5 49 |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
@@ -279,7 +287,7 @@ Queries for IP reputation information
 Type: **investigate** <br>
 Read only: **True**
 
-The valid response_type values for IPv4 are general, reputation, geo, malware, url_list, and passive_dns. For IPv6, http_scans is also considered a valid response_type along with the ones mentioned for IPv4.
+IPv4 supports general, reputation, geo, malware, url_list, passive_dns, and http_scans. IPv6 supports general, geo, malware, url_list, and passive_dns.
 
 #### Action Parameters
 
@@ -292,9 +300,10 @@ PARAMETER | REQUIRED | DESCRIPTION | TYPE | CONTAINS
 
 DATA PATH | TYPE | CONTAINS | EXAMPLE VALUES
 --------- | ---- | -------- | --------------
-action_result.status | string | | success failed |
-action_result.parameter.ip | string | `ip` `ipv6` | 8.8.8.8 |
-action_result.parameter.response_type | string | | general |
+action_result.status | string | | success failure |
+action_result.message | string | | |
+action_result.parameter.ip | string | `ip` `ipv6` | |
+action_result.parameter.response_type | string | | |
 action_result.data.\*.Error | string | | No http scans record, only got : {'status': 'ok', 'cached': True, 'data': {'host': '2a03:2880:10:1f02:face:b00c:0:25', 'scanRecord': None}} |
 action_result.data.\*.accuracy_radius | numeric | | 1000 |
 action_result.data.\*.actual_size | numeric | | 0 |
@@ -463,7 +472,7 @@ action_result.data.\*.pulse_info.pulses.\*.votes_count | numeric | | 0 |
 action_result.data.\*.pulse_info.references | string | `url` | Emotet_IOCs_2-25-19.csv |
 action_result.data.\*.region | string | | KA |
 action_result.data.\*.reputation | string | | |
-action_result.data.\*.sections | string | `url` | http_scans |
+action_result.data.\*.sections.\* | string | `url` | http_scans |
 action_result.data.\*.size | numeric | | 0 |
 action_result.data.\*.subdivision | string | | MH |
 action_result.data.\*.type | string | | IPv4 |
@@ -477,8 +486,7 @@ action_result.data.\*.url_list.\*.result.urlworker.http_code | numeric | | 200 |
 action_result.data.\*.url_list.\*.result.urlworker.ip | string | | 8.8.8.8 |
 action_result.data.\*.url_list.\*.url | string | | https://test.domain13.yulua.com/ |
 action_result.data.\*.whois | string | `url` | http://whois.domaintools.com/8.8.8.8 |
-action_result.summary.num_pulses | numeric | | 5 |
-action_result.message | string | | Successfully retrieved information for IP |
+action_result.summary.num_pulses | numeric | | 0 1 5 49 |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
@@ -500,9 +508,10 @@ PARAMETER | REQUIRED | DESCRIPTION | TYPE | CONTAINS
 
 DATA PATH | TYPE | CONTAINS | EXAMPLE VALUES
 --------- | ---- | -------- | --------------
-action_result.status | string | | success failed |
-action_result.parameter.hash | string | `hash` `sha1` `md5` `sha256` | c6966d9557a9d5ffbbcd7866d45eddff30a9fd99 |
-action_result.parameter.response_type | string | | general |
+action_result.status | string | | success failure |
+action_result.message | string | | |
+action_result.parameter.hash | string | `hash` `sha1` `md5` `sha256` | |
+action_result.parameter.response_type | string | | |
 action_result.data.\*.analysis.analysis_time | numeric | | 125743941 |
 action_result.data.\*.analysis.datetime_int | string | | 2016-04-14T12:24:43 |
 action_result.data.\*.analysis.has_S3 | boolean | | True False |
@@ -987,11 +996,10 @@ action_result.data.\*.pulse_info.pulses.\*.validator_count | numeric | | 0 |
 action_result.data.\*.pulse_info.pulses.\*.vote | numeric | | 0 |
 action_result.data.\*.pulse_info.pulses.\*.votes_count | numeric | | 0 |
 action_result.data.\*.pulse_info.references | string | `url` | http://www.test-traffic-analysis.net/2016/04/27/index2.html |
-action_result.data.\*.sections | string | | analysis |
+action_result.data.\*.sections.\* | string | | analysis |
 action_result.data.\*.type | string | | sha1 |
 action_result.data.\*.type_title | string | | FileHash-SHA1 |
-action_result.summary.num_pulses | numeric | | 1 |
-action_result.message | string | | Successfully retrieved information for File |
+action_result.summary.num_pulses | numeric | | 0 1 5 49 |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
@@ -1013,9 +1021,10 @@ PARAMETER | REQUIRED | DESCRIPTION | TYPE | CONTAINS
 
 DATA PATH | TYPE | CONTAINS | EXAMPLE VALUES
 --------- | ---- | -------- | --------------
-action_result.status | string | | success failed |
-action_result.parameter.response_type | string | | general |
-action_result.parameter.url | string | `url` | http://190.191.218.44:80 |
+action_result.status | string | | success failure |
+action_result.message | string | | |
+action_result.parameter.url | string | `url` | |
+action_result.parameter.response_type | string | | |
 action_result.data.\*.accuracy_radius | numeric | | 500 |
 action_result.data.\*.alexa | string | | |
 action_result.data.\*.area_code | numeric | | 0 |
@@ -1132,7 +1141,7 @@ action_result.data.\*.pulse_info.references | string | `url` | https://test.abc.
 action_result.data.\*.pulse_info.related.alienvault.unique_indicators | numeric | | 0 |
 action_result.data.\*.pulse_info.related.other.unique_indicators | numeric | | 2200 |
 action_result.data.\*.region | string | | 52 |
-action_result.data.\*.sections | string | | http_scans |
+action_result.data.\*.sections.\* | string | | http_scans |
 action_result.data.\*.subdivision | string | | AR |
 action_result.data.\*.type | string | | url |
 action_result.data.\*.type_title | string | | URL |
@@ -1163,8 +1172,7 @@ action_result.data.\*.url_list.\*.result.urlworker.url | string | | http://www.t
 action_result.data.\*.url_list.\*.secs | numeric | | 1403816077 |
 action_result.data.\*.url_list.\*.url | string | | http://www.test.com/sport/4x4_test/slides/IMG_0068.html |
 action_result.data.\*.whois | string | | |
-action_result.summary.num_pulses | numeric | | 5 |
-action_result.message | string | | Successfully retrieved information for URL |
+action_result.summary.num_pulses | numeric | | 0 1 5 49 |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
@@ -1185,8 +1193,9 @@ PARAMETER | REQUIRED | DESCRIPTION | TYPE | CONTAINS
 
 DATA PATH | TYPE | CONTAINS | EXAMPLE VALUES
 --------- | ---- | -------- | --------------
-action_result.status | string | | success failed |
-action_result.parameter.pulse_id | string | `otx pulse id` | 609b993612f19fdbd8efd74b |
+action_result.status | string | | success failure |
+action_result.message | string | | |
+action_result.parameter.pulse_id | string | `otx pulse id` | |
 action_result.data.\*.TLP | string | | white |
 action_result.data.\*.adversary | string | | |
 action_result.data.\*.author.avatar_url | string | | /otxapi/users/avatar_image/media/avatars/user_2/resized/80/avatar_facdad1cb8.png |
@@ -1211,13 +1220,51 @@ action_result.data.\*.indicators.\*.is_active | numeric | | 1 |
 action_result.data.\*.indicators.\*.title | string | | Command and Control |
 action_result.data.\*.indicators.\*.type | string | | IPv4 |
 action_result.data.\*.is_subscribing | string | | |
-action_result.data.\*.malware_families | string | | Bots |
+action_result.data.\*.malware_families.\* | string | | Bots |
 action_result.data.\*.modified | string | | 2021-09-21T01:18:17.771000 |
 action_result.data.\*.name | string | | C2 IP Addresses |
 action_result.data.\*.public | numeric | | 0 |
 action_result.data.\*.revision | numeric | | 2 |
 action_result.summary.num_indicators | numeric | | 9 |
-action_result.message | string | | Num indicators: 9 |
+summary.total_objects | numeric | | 1 |
+summary.total_objects_successful | numeric | | 1 |
+
+## action: 'make request'
+
+Send an authenticated request to an AlienVault OTX API endpoint.
+
+Type: **generic** <br>
+Read only: **False**
+
+'make request' action for the app. Used to handle arbitrary HTTP requests with the app's asset
+
+#### Action Parameters
+
+PARAMETER | REQUIRED | DESCRIPTION | TYPE | CONTAINS
+--------- | -------- | ----------- | ---- | --------
+**http_method** | required | The HTTP method to use for the request. | string | |
+**endpoint** | required | Path on the AlienVault OTX API, for example /api/v1/pulses/subscribed. | string | |
+**headers** | optional | The headers to send with the request (JSON object). An example is {'Content-Type': 'application/json'} | string | |
+**query_parameters** | optional | Parameters to append to the URL (JSON object or query string). An example is ?key=value&key2=value2 | string | |
+**body** | optional | The body to send with the request (JSON object). An example is {'key': 'value', 'key2': 'value2'} | string | |
+**timeout** | optional | Positive request timeout in seconds. The default is 120. | numeric | |
+**verify_ssl** | optional | Whether to verify the SSL certificate. Default is True. | boolean | |
+
+#### Action Output
+
+DATA PATH | TYPE | CONTAINS | EXAMPLE VALUES
+--------- | ---- | -------- | --------------
+action_result.status | string | | success failure |
+action_result.message | string | | |
+action_result.parameter.http_method | string | | |
+action_result.parameter.endpoint | string | | |
+action_result.parameter.headers | string | | |
+action_result.parameter.query_parameters | string | | |
+action_result.parameter.body | string | | |
+action_result.parameter.timeout | numeric | | |
+action_result.parameter.verify_ssl | boolean | | |
+action_result.data.\*.status_code | numeric | | 200 404 500 |
+action_result.data.\*.response_body | string | | {"key": "value"} |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
