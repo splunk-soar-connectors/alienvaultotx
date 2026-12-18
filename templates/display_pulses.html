@@ -124,7 +124,7 @@ font-size : 12px
                   <th>
                     <b>Author</b>
                   </th>
-                  <td>{{ pulse.author.username }}</td>
+                  <td>{{ (pulse.get("author") or {}).get('username') or '' }}</td>
                 </tr>
                 <tr>
                   <th>
@@ -225,7 +225,7 @@ font-size : 12px
                   <td>{{ url.url }}</td>
                   <td>{{ url.hostname }}</td>
                   <td>{{ url.httpcode }}</td>
-                  <td>{{ url.result.urlworker.ip }}</td>
+                  <td>{{ ((url.get("result") or {}).get('urlworker') or {}).get('ip') or '' }}</td>
                 </tr>
               {% endfor %}
             </tbody>
@@ -301,13 +301,14 @@ font-size : 12px
             </thead>
             <tbody>
               {% for data in result.data.data %}
+                {% set detections = data.get("detections") or {} %}
                 <tr>
                   <td>{{ data.date }}</td>
                   <td>{{ data.hash }}</td>
-                  <td>{{ data.detections.avast }}</td>
-                  <td>{{ data.detections.avg }}</td>
-                  <td>{{ data.detections.clamav }}</td>
-                  <td>{{ data.detections.msdefender }}</td>
+                  <td>{{ detections.get("avast") or '' }}</td>
+                  <td>{{ detections.get("avg") or '' }}</td>
+                  <td>{{ detections.get("clamav") or '' }}</td>
+                  <td>{{ detections.get("msdefender") or '' }}</td>
                 </tr>
               {% endfor %}
             </tbody>
@@ -331,12 +332,15 @@ font-size : 12px
               </tr>
             </thead>
             <tbody>
+              {% set analysis = result.data.get("analysis") or {} %}
+              {% set plugins = analysis.get("plugins") or {} %}
               <tr>
-                <td>{{ result.data.analysis.datetime_int }}</td>
-                <td>{{ result.data.analysis.hash }}</td>
-                <td>{{ result.data.analysis.plugins.avast.results.detection }}</td>
-                <td>{{ result.data.analysis.plugins.clamav.results.detection }}</td>
-                <td>{{ result.data.analysis.plugins.msdefender.results.detection }}</td>
+                <td>{{ analysis.get("datetime_int") or "" }}</td>
+                <td>{{ analysis.get("hash") or "" }}</td>
+                {% for vendor in ("avast", "clamav", "msdefender") %}
+                  {% set details = plugins.get(vendor) or {} %}
+                  <td>{{ (details.get("results") or {}).get("detection") or "" }}</td>
+                {% endfor %}
               </tr>
             </tbody>
           </table>

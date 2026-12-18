@@ -167,3 +167,18 @@ def test_view_with_platform_action_result():
     assert context["prerender"]
     assert "alienvaultotx-app" in result
     assert "Smoke pulse" in result
+
+
+@pytest.mark.parametrize(
+    ("section", "data", "visible"),
+    [
+        ("analysis", {"analysis": {"hash": "test hash", "plugins": {}}}, "test hash"),
+        ("url_list", {"url_list": [{"url": "https://example.org"}]}, "https://example.org"),
+        ("general", {"pulse_info": {"count": 1, "pulses": [{"name": "example pulse"}]}}, "example pulse"),
+        ("malware", {"count": 1, "data": [{"date": "2026-12-18", "hash": "test hash"}]}, "test hash"),
+    ],
+)
+def test_widget_renders_records_missing_optional_fields(section, data, visible):
+    env = Environment(loader=FileSystemLoader("templates"), autoescape=select_autoescape())
+    template = env.get_template("display_pulses.html")
+    assert visible in template.render(results=[{"data": data, "param": {"response_type": section}}])
