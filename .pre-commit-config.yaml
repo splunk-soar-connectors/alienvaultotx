@@ -75,6 +75,8 @@ repos:
         language: python
         additional_dependencies: ["local-hooks"]
       - id: notice-file
+        # pip-licenses selects a license from a set when a wheel includes several.
+        entry: env PYTHONHASHSEED=0 generate-notice
         language: python
         additional_dependencies: ["local-hooks"]
         args: ['.']

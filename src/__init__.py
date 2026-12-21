@@ -1,4 +1,3 @@
-# File: __init__.py
 #
 # Copyright (c) 2019-2026 Splunk Inc.
 #
@@ -12,3 +11,6 @@
 # the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
 # either express or implied. See the License for the specific language governing permissions
 # and limitations under the License.
+
+# SOAR's custom-view loader imports src and follows the manifest's dotted attributes.
+from . import app as app
