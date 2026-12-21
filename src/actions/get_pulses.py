@@ -21,6 +21,7 @@ from soar_sdk.params import Param, Params
 
 from ..otx import Asset, get_object
 from ..outputs import GetPulsesOutput
+from . import preserve_failure_parameters
 
 
 class GetPulsesParams(Params):
@@ -31,6 +32,7 @@ class PulseSummary(ActionOutput):
     num_indicators: int = OutputField(example_values=[9])
 
 
+@preserve_failure_parameters
 def get_pulses(params: GetPulsesParams, asset: Asset, soar: SOARClient[PulseSummary]) -> list[GetPulsesOutput]:
     if not re.fullmatch(r"[0-9a-fA-F]{24}", params.pulse_id):
         raise ActionFailure("Invalid pulse_id: expected a 24-character hexadecimal identifier")
@@ -38,5 +40,6 @@ def get_pulses(params: GetPulsesParams, asset: Asset, soar: SOARClient[PulseSumm
     if response is None:
         soar.set_message("No pulse found")
         return []
-    soar.set_summary(PulseSummary(num_indicators=len(response.get("indicators") or [])))
+    indicators = response.get("indicators")
+    soar.set_summary(PulseSummary(num_indicators=len(indicators) if isinstance(indicators, list) else 0))
     return [GetPulsesOutput(**response)]

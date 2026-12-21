@@ -46,7 +46,7 @@ def _build_query(base_query: str, query: str | None) -> list[tuple[str, str]]:
 
 
 def make_request(params: OTXRequestParams, asset: Asset) -> MakeRequestOutput:
-    """Send an authenticated request to an AlienVault OTX API endpoint."""
+    """Send an authenticated request to an AlienVault OTX API endpoint. Inspect status_code for the HTTP outcome."""
     method = params.http_method.upper()
     if method not in HTTP_METHODS:
         raise ActionFailure(f"HTTP method must be one of {', '.join(HTTP_METHODS)}.")

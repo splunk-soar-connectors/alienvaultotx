@@ -87,15 +87,16 @@ font-size : 12px
     <!-- loop for each result -->
     {% if result.data %}
       {% if result.param.response_type == "general" or result.param.response_type == "reputation" %}
-        <!-- File Details -->
-        {% if (result.data.get('pulse_info') or {}).get('count', 0) > 0 %}
+        {% set pulse_info = result.data.get("pulse_info") %}
+        {% set pulses = pulse_info.get("pulses") if pulse_info is mapping else none %}
+        {% if pulse_info is mapping and pulse_info.get("count") | int > 0 %}
           <h3 class="wf-h3-style">AlienVault OTX Pulses</h3>
         {% else %}
           <h3 class="wf-h3-style">No Pulses Found</h3>
         {% endif %}
         <table class="wf-table-horizontal">
-          {% for pulse in (result.data.get('pulse_info') or {}).get('pulses') or [] %}
-            {% if (result.data.get('pulse_info') or {}).get('pulses') or [] %}
+          {% if pulses is sequence and pulses is not string %}
+            {% for pulse in pulses if pulse is mapping %}
               <table class="wf-table-horizontal">
                 <tr>
                   <th colspan="2">
@@ -140,8 +141,8 @@ font-size : 12px
                 </tr>
               </table>
               <br>
-            {% endif %}
-          {% endfor %}
+            {% endfor %}
+          {% endif %}
         </table>
       {% elif result.param.response_type == "passive_dns" %}
         {% if (result.data.get('count') or 0) > 0 %}
@@ -349,6 +350,8 @@ font-size : 12px
     {% else %}
       <h3 class="wf-h3-style">No Data Found</h3>
     {% endif %}
+  {% else %}
+    <h3 class="wf-h3-style">No Data Found</h3>
   {% endfor %}
 </div>
 <!-- Main Div -->

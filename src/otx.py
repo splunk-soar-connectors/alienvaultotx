@@ -13,6 +13,9 @@
 # and limitations under the License.
 
 import json
+import os
+import ssl
+from pathlib import Path
 from typing import Any
 
 import httpx2
@@ -41,12 +44,24 @@ def request(
     query: list[tuple[str, str]] | None = None,
     content: str | None = None,
 ) -> httpx2.Response:
-    request_headers = httpx2.Headers(headers)
-    request_headers[API_KEY_HEADER] = asset.api_key
+    verification: bool | ssl.SSLContext = verify
+    if verify and (bundle := os.environ.get("REQUESTS_CA_BUNDLE") or os.environ.get("CURL_CA_BUNDLE")):
+        try:
+            if Path(bundle).is_dir():
+                verification = ssl.create_default_context(capath=bundle)
+            else:
+                verification = ssl.create_default_context(cafile=bundle)
+        except OSError as exc:
+            raise ActionFailure(f"Unable to load the configured CA bundle: {exc}") from exc
     try:
-        with httpx2.Client(verify=verify, timeout=timeout) as client:
+        request_headers = httpx2.Headers(headers)
+        request_headers[API_KEY_HEADER] = asset.api_key
+        with httpx2.Client(verify=verification, timeout=timeout) as client:
             return client.request(method, BASE_URL + endpoint, headers=request_headers, params=query, content=content)
-    except (httpx2.RequestError, httpx2.InvalidURL, UnicodeError) as exc:
+    except (httpx2.LocalProtocolError, UnicodeError):
+        # HTTP libraries can include the raw header value in protocol errors.
+        raise ActionFailure("Unable to send the OTX request. Check the asset API key and request headers or body.") from None
+    except (httpx2.RequestError, httpx2.InvalidURL) as exc:
         raise ActionFailure(f"Error Connecting to server. Details: {exc}") from exc
 
 

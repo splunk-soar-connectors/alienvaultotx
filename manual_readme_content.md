@@ -1,6 +1,6 @@
 **OTX Pulses**\
-Every action returns the OTX Pulses associated with the given domain, IP, file, or URL when the
-value of **response type** parameter is set as **general** . **Pulses** provide you with a summary
+The domain, IP, file, and URL reputation actions return associated OTX pulses when
+**response type** is set to **general**. **Pulses** provide you with a summary
 of the threat, a view into the software targeted, and the related indicators of compromise (IOCs)
 that can be used to detect the threats. Pulses make it easier for you to see if your environment is
 exposed to a threat, if a threat is relevant to your organization, who is behind a threat, and what

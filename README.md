@@ -9,8 +9,8 @@ Minimum Product Version: 7.0.0
 This app integrates with an instance of AlienVault OTX to perform investigative actions
 
 **OTX Pulses**\
-Every action returns the OTX Pulses associated with the given domain, IP, file, or URL when the
-value of **response type** parameter is set as **general** . **Pulses** provide you with a summary
+The domain, IP, file, and URL reputation actions return associated OTX pulses when
+**response type** is set to **general**. **Pulses** provide you with a summary
 of the threat, a view into the software targeted, and the related indicators of compromise (IOCs)
 that can be used to detect the threats. Pulses make it easier for you to see if your environment is
 exposed to a threat, if a threat is relevant to your organization, who is behind a threat, and what
@@ -47,7 +47,7 @@ VARIABLE | REQUIRED | TYPE | DESCRIPTION
 [file reputation](#action-file-reputation) - Queries for file reputation information <br>
 [url reputation](#action-url-reputation) - Queries for URL reputation information <br>
 [get pulses](#action-get-pulses) - Get the pulse of the provided pulse ID <br>
-[make request](#action-make-request) - Send an authenticated request to an AlienVault OTX API endpoint.
+[make request](#action-make-request) - Send an authenticated request to an AlienVault OTX API endpoint. Inspect status_code for the HTTP outcome.
 
 ## action: 'test connectivity'
 
@@ -243,11 +243,11 @@ action_result.data.\*.pulse_info.pulses.\*.observation.vote | numeric | | 0 |
 action_result.data.\*.pulse_info.pulses.\*.observation.votes_count | numeric | | 0 |
 action_result.data.\*.pulse_info.pulses.\*.public | numeric | | 1 |
 action_result.data.\*.pulse_info.pulses.\*.pulse_source | string | | api |
-action_result.data.\*.pulse_info.pulses.\*.references | string | `url` | http://www.test-traffic-analysis.net/2016/04/27/index2.html |
+action_result.data.\*.pulse_info.pulses.\*.references.\* | string | `url` | http://www.test-traffic-analysis.net/2016/04/27/index2.html |
 action_result.data.\*.pulse_info.pulses.\*.related_indicator_is_active | numeric | | 1 |
 action_result.data.\*.pulse_info.pulses.\*.related_indicator_type | string | | domain |
 action_result.data.\*.pulse_info.pulses.\*.subscriber_count | numeric | | 2 |
-action_result.data.\*.pulse_info.pulses.\*.tags | string | | botnet |
+action_result.data.\*.pulse_info.pulses.\*.tags.\* | string | | botnet |
 action_result.data.\*.pulse_info.pulses.\*.threat_hunter_has_agents | numeric | | 1 |
 action_result.data.\*.pulse_info.pulses.\*.threat_hunter_scannable | boolean | | True False |
 action_result.data.\*.pulse_info.pulses.\*.upvotes_count | numeric | | 0 |
@@ -397,7 +397,7 @@ action_result.data.\*.pulse_info.pulses.\*.indicator_type_counts.URL | numeric |
 action_result.data.\*.pulse_info.pulses.\*.indicator_type_counts.domain | numeric | | 279 |
 action_result.data.\*.pulse_info.pulses.\*.indicator_type_counts.email | numeric | | 5 |
 action_result.data.\*.pulse_info.pulses.\*.indicator_type_counts.hostname | numeric | | 159 |
-action_result.data.\*.pulse_info.pulses.\*.industries | string | | public sector |
+action_result.data.\*.pulse_info.pulses.\*.industries.\* | string | | public sector |
 action_result.data.\*.pulse_info.pulses.\*.is_author | boolean | | True False |
 action_result.data.\*.pulse_info.pulses.\*.is_following | numeric | | 0 |
 action_result.data.\*.pulse_info.pulses.\*.is_modified | boolean | | True False |
@@ -457,12 +457,12 @@ action_result.data.\*.pulse_info.pulses.\*.observation.vote | numeric | | 0 |
 action_result.data.\*.pulse_info.pulses.\*.observation.votes_count | numeric | | 0 |
 action_result.data.\*.pulse_info.pulses.\*.public | numeric | | 1 |
 action_result.data.\*.pulse_info.pulses.\*.pulse_source | string | | web |
-action_result.data.\*.pulse_info.pulses.\*.references | string | `url` | Emotet_IOCs_2-25-19.csv |
+action_result.data.\*.pulse_info.pulses.\*.references.\* | string | `url` | Emotet_IOCs_2-25-19.csv |
 action_result.data.\*.pulse_info.pulses.\*.related_indicator_is_active | numeric | | 0 |
 action_result.data.\*.pulse_info.pulses.\*.related_indicator_type | string | | IPv4 |
 action_result.data.\*.pulse_info.pulses.\*.subscriber_count | numeric | | 47 |
-action_result.data.\*.pulse_info.pulses.\*.tags | string | | Emotet |
-action_result.data.\*.pulse_info.pulses.\*.targeted_countries | string | | United States |
+action_result.data.\*.pulse_info.pulses.\*.tags.\* | string | | Emotet |
+action_result.data.\*.pulse_info.pulses.\*.targeted_countries.\* | string | | United States |
 action_result.data.\*.pulse_info.pulses.\*.threat_hunter_has_agents | numeric | | 1 |
 action_result.data.\*.pulse_info.pulses.\*.threat_hunter_scannable | boolean | | True False |
 action_result.data.\*.pulse_info.pulses.\*.upvotes_count | numeric | | 0 |
@@ -984,11 +984,11 @@ action_result.data.\*.pulse_info.pulses.\*.observation.vote | numeric | | 0 |
 action_result.data.\*.pulse_info.pulses.\*.observation.votes_count | numeric | | 0 |
 action_result.data.\*.pulse_info.pulses.\*.public | numeric | | 1 |
 action_result.data.\*.pulse_info.pulses.\*.pulse_source | string | | web |
-action_result.data.\*.pulse_info.pulses.\*.references | string | `url` | http://www.test-traffic-analysis.net/2016/04/27/index2.html |
+action_result.data.\*.pulse_info.pulses.\*.references.\* | string | `url` | http://www.test-traffic-analysis.net/2016/04/27/index2.html |
 action_result.data.\*.pulse_info.pulses.\*.related_indicator_is_active | numeric | | 1 |
 action_result.data.\*.pulse_info.pulses.\*.related_indicator_type | string | | FileHash-SHA1 |
 action_result.data.\*.pulse_info.pulses.\*.subscriber_count | numeric | | 77949 |
-action_result.data.\*.pulse_info.pulses.\*.tags | string | | Iran |
+action_result.data.\*.pulse_info.pulses.\*.tags.\* | string | | Iran |
 action_result.data.\*.pulse_info.pulses.\*.threat_hunter_has_agents | numeric | | 1 |
 action_result.data.\*.pulse_info.pulses.\*.threat_hunter_scannable | boolean | | True False |
 action_result.data.\*.pulse_info.pulses.\*.upvotes_count | numeric | | 0 |
@@ -1127,7 +1127,7 @@ action_result.data.\*.pulse_info.pulses.\*.observation.vote | numeric | | 0 |
 action_result.data.\*.pulse_info.pulses.\*.observation.votes_count | numeric | | 0 |
 action_result.data.\*.pulse_info.pulses.\*.public | numeric | | 1 |
 action_result.data.\*.pulse_info.pulses.\*.pulse_source | string | | web |
-action_result.data.\*.pulse_info.pulses.\*.references | string | `url` | https://test.abc.com/status/1098448852380725248 |
+action_result.data.\*.pulse_info.pulses.\*.references.\* | string | `url` | https://test.abc.com/status/1098448852380725248 |
 action_result.data.\*.pulse_info.pulses.\*.related_indicator_is_active | numeric | | 1 |
 action_result.data.\*.pulse_info.pulses.\*.related_indicator_type | string | | URL |
 action_result.data.\*.pulse_info.pulses.\*.subscriber_count | numeric | | 366 |
@@ -1231,7 +1231,7 @@ summary.total_objects_successful | numeric | | 1 |
 
 ## action: 'make request'
 
-Send an authenticated request to an AlienVault OTX API endpoint.
+Send an authenticated request to an AlienVault OTX API endpoint. Inspect status_code for the HTTP outcome.
 
 Type: **generic** <br>
 Read only: **False**

@@ -22,6 +22,7 @@ from soar_sdk.params import Param, Params
 
 from ..otx import Asset, get_object
 from ..outputs import DomainReputationOutput, FileReputationOutput, IpReputationOutput, UrlReputationOutput
+from . import preserve_failure_parameters
 
 
 COMMON_SECTIONS = ["general", "geo", "malware", "url_list", "passive_dns"]
@@ -70,11 +71,14 @@ def _lookup[Output: ActionOutput](
         raise ActionFailure(f"Please provide a valid value of 'response type' parameter from the given list: {', '.join(sections)}")
     endpoint = f"/api/v1/indicators/{indicator_type}/{quote(indicator, safe='')}/{response_type}"
     payload = get_object(asset, endpoint, domain_lookup=indicator_type == "domain") or {}
-    soar.set_summary(ReputationSummary(num_pulses=len((payload.get("pulse_info") or {}).get("pulses") or [])))
+    pulse_info = payload.get("pulse_info")
+    pulses = pulse_info.get("pulses") if isinstance(pulse_info, dict) else None
+    soar.set_summary(ReputationSummary(num_pulses=len(pulses) if isinstance(pulses, list) else 0))
     soar.set_message(f"Successfully retrieved information for {subject}")
     return output_type(**payload)
 
 
+@preserve_failure_parameters
 def domain_reputation(params: DomainReputationParams, asset: Asset, soar: SOARClient[ReputationSummary]) -> DomainReputationOutput:
     domain = params.domain
     if not domain or len(domain) > 255 or domain in {".", ".."} or any(c in domain for c in "@/\\"):
@@ -89,6 +93,7 @@ def domain_reputation(params: DomainReputationParams, asset: Asset, soar: SOARCl
     return _lookup(asset, "domain", domain, params.response_type, DOMAIN_SECTIONS, DomainReputationOutput, soar, "Domain")
 
 
+@preserve_failure_parameters
 def ip_reputation(params: IPReputationParams, asset: Asset, soar: SOARClient[ReputationSummary]) -> IpReputationOutput:
     try:
         version = ip_address(params.ip).version
@@ -98,12 +103,14 @@ def ip_reputation(params: IPReputationParams, asset: Asset, soar: SOARClient[Rep
     return _lookup(asset, f"IPv{version}", params.ip, params.response_type, sections, IpReputationOutput, soar, "IP")
 
 
+@preserve_failure_parameters
 def file_reputation(params: FileReputationParams, asset: Asset, soar: SOARClient[ReputationSummary]) -> FileReputationOutput:
     if not params.hash or params.hash in {".", ".."}:
         raise ActionFailure("Invalid file hash")
     return _lookup(asset, "file", params.hash, params.response_type, FILE_SECTIONS, FileReputationOutput, soar, "File")
 
 
+@preserve_failure_parameters
 def url_reputation(params: URLReputationParams, asset: Asset, soar: SOARClient[ReputationSummary]) -> UrlReputationOutput:
     if not params.url or params.url in {".", ".."}:
         raise ActionFailure("Invalid URL")

@@ -22,5 +22,7 @@ class VendorSection(ActionOutput):
     @model_validator(mode="wrap")
     @classmethod
     def preserve_vendor_keys(cls, value: Any, handler: ModelWrapValidatorHandler) -> ActionOutput:
+        if not isinstance(value, (dict, cls)):
+            raise ValueError("Expected an OTX response object")
         # The SDK fills optional fields during validation. Keep those defaults out of the raw API response.
         return handler(value.copy() if isinstance(value, dict) else value)

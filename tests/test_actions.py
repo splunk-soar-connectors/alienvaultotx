@@ -14,11 +14,12 @@
 
 import subprocess
 import sys
-from unittest.mock import Mock
+from unittest.mock import MagicMock, Mock
 
 import httpx2
 import pytest
 from jinja2 import Environment, FileSystemLoader, select_autoescape
+from soar_sdk.action_results import ActionResult
 from soar_sdk.exceptions import ActionFailure
 
 from src import otx
@@ -34,7 +35,7 @@ from src.actions.reputation import (
     ip_reputation,
     url_reputation,
 )
-from src.app import display_pulses
+from src.app import app, display_pulses
 
 
 @pytest.fixture
@@ -79,9 +80,11 @@ def test_reputation_preserves_vendor_datapaths(action, params, endpoint, asset, 
 
 
 def test_ipv6_response_type_rules(asset, otx_response):
-    with pytest.raises(ActionFailure, match="valid value"):
-        ip_reputation(IPReputationParams(ip="2001:db8::1", response_type="http_scans"), asset, Mock())
+    result = ip_reputation(IPReputationParams(ip="2001:db8::1", response_type="http_scans"), asset, Mock())
 
+    assert not result.get_status()
+    assert "valid value" in result.get_message()
+    assert result.get_param()["response_type"] == "http_scans"
     otx_response.assert_not_called()
 
 
@@ -182,3 +185,104 @@ def test_widget_renders_records_missing_optional_fields(section, data, visible):
     env = Environment(loader=FileSystemLoader("templates"), autoescape=select_autoescape())
     template = env.get_template("display_pulses.html")
     assert visible in template.render(results=[{"data": data, "param": {"response_type": section}}])
+
+
+@pytest.mark.parametrize(
+    ("action_id", "params", "primary_input"),
+    [
+        ("domain_reputation", DomainReputationParams(domain="example.org"), "domain"),
+        ("ip_reputation", IPReputationParams(ip="192.0.2.1"), "ip"),
+        ("file_reputation", FileReputationParams(hash="a" * 32), "hash"),
+        ("url_reputation", URLReputationParams(url="https://example.org"), "url"),
+        ("get_pulses", GetPulsesParams(pulse_id="a" * 24), "pulse_id"),
+    ],
+)
+def test_registered_lookup_failure_preserves_request_inputs(action_id, params, primary_input, asset, otx_response, monkeypatch):
+    otx_response.return_value = httpx2.Response(403, json={"detail": "Access denied"})
+    add_result = Mock()
+    monkeypatch.setattr(app.actions_manager, "add_result", add_result)
+
+    assert not app.get_actions()[action_id](params, asset=asset, soar=Mock())
+
+    result = add_result.call_args.args[0]
+    assert result.get_param()[primary_input] == getattr(params, primary_input)
+    assert result.get_data() == []
+    assert "Access denied" in result.get_message()
+
+
+@pytest.mark.parametrize(
+    ("pulse_info", "count"),
+    [
+        ({"pulses": [42, {"name": "complete pulse"}]}, 2),
+        ({"pulses": "not an array"}, 0),
+        (42, 0),
+    ],
+)
+def test_mixed_pulse_shapes_preserve_raw_data(pulse_info, count, asset, otx_response):
+    payload = {"pulse_info": pulse_info}
+    otx_response.return_value = httpx2.Response(200, json=payload)
+    soar = Mock()
+
+    result = ip_reputation(IPReputationParams(ip="192.0.2.1"), asset, soar)
+
+    assert result.model_dump() == payload
+    assert soar.set_summary.call_args.args[0].num_pulses == count
+
+
+@pytest.mark.parametrize(("variable", "directory"), [("REQUESTS_CA_BUNDLE", False), ("CURL_CA_BUNDLE", True)])
+def test_configured_ca_bundle_is_used(asset, monkeypatch, tmp_path, variable, directory):
+    monkeypatch.delenv("REQUESTS_CA_BUNDLE", raising=False)
+    monkeypatch.delenv("CURL_CA_BUNDLE", raising=False)
+    path = tmp_path / "bundle"
+    if directory:
+        path.mkdir()
+    else:
+        path.touch()
+    monkeypatch.setenv(variable, str(path))
+    context = Mock()
+    client = Mock(return_value=MagicMock())
+    monkeypatch.setattr(otx.ssl, "create_default_context", context)
+    monkeypatch.setattr(otx.httpx2, "Client", client)
+
+    otx.request(asset, "/api/v1/users/me")
+    context.assert_called_once_with(**{"capath" if directory else "cafile": str(path)})
+    client.assert_called_once_with(verify=context.return_value, timeout=otx.REQUEST_TIMEOUT)
+
+    otx.request(asset, "/api/v1/users/me", verify=False)
+    client.assert_called_with(verify=False, timeout=otx.REQUEST_TIMEOUT)
+    assert context.call_count == 1
+
+
+def test_invalid_ca_bundle_reports_action_failure(asset, monkeypatch):
+    monkeypatch.setenv("REQUESTS_CA_BUNDLE", "/nonexistent/otx-ca-bundle")
+    with pytest.raises(ActionFailure, match="Unable to load the configured CA bundle"):
+        otx.request(asset, "/api/v1/users/me")
+
+
+def test_view_for_failed_only_lookup_shows_no_data():
+    context = {"QS": {}, "container": 1, "app": 1, "no_connection": False, "google_maps_key": False}
+    run = ActionResult(False, "Unavailable", {"ip": "192.0.2.1"})
+
+    result = display_pulses("ip reputation", [({"total_objects": 1, "total_objects_successful": 0}, [run])], context)
+
+    assert "No Data Found" in result
+
+
+def test_transport_error_does_not_include_the_asset_key(monkeypatch):
+    credential = "example credential "
+    asset = otx.Asset(api_key=credential)
+    client = MagicMock()
+    client.__enter__.return_value.request.side_effect = httpx2.LocalProtocolError(f"Illegal header value {credential!r}")
+    monkeypatch.setattr(otx.httpx2, "Client", Mock(return_value=client))
+
+    with pytest.raises(ActionFailure, match="Check the asset API key") as failure:
+        otx.request(asset, "/api/v1/users/me")
+
+    assert credential not in str(failure.value)
+
+
+def test_invalid_header_encoding_is_an_action_failure():
+    asset = otx.Asset(api_key="\ud800")  # pragma: allowlist secret
+
+    with pytest.raises(ActionFailure, match="Check the asset API key"):
+        otx.request(asset, "/api/v1/users/me")

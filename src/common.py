@@ -189,11 +189,11 @@ class ReputationPulse(VendorSection):
     observation: Observation | None = None
     public: int | None = OutputField(example_values=[1])
     pulse_source: str | None = OutputField(example_values=["api"])
-    references: str | None = OutputField(example_values=["http://www.test-traffic-analysis.net/2016/04/27/index2.html"], cef_types=["url"])
+    references: list[str] | None = OutputField(example_values=["http://www.test-traffic-analysis.net/2016/04/27/index2.html"], cef_types=["url"])
     related_indicator_is_active: int | None = OutputField(example_values=[1])
     related_indicator_type: str | None = OutputField(example_values=["domain"])
     subscriber_count: int | None = OutputField(example_values=[2])
-    tags: str | None = OutputField(example_values=["botnet"])
+    tags: list[str] | None = OutputField(example_values=["botnet"])
     threat_hunter_has_agents: int | None = OutputField(example_values=[1])
     threat_hunter_scannable: bool | None = None
     upvotes_count: int | None = OutputField(example_values=[0])
@@ -399,7 +399,7 @@ class PulseInfoReputationPulse(VendorSection):
     in_group: bool | None = None
     indicator_count: int | None = OutputField(example_values=[1182])
     indicator_type_counts: ReputationPulseIndicatorTypeCounts | None = None
-    industries: str | None = OutputField(example_values=["public sector"])
+    industries: list[str] | None = OutputField(example_values=["public sector"])
     is_author: bool | None = None
     is_following: int | None = OutputField(example_values=[0])
     is_modified: bool | None = None
@@ -411,12 +411,12 @@ class PulseInfoReputationPulse(VendorSection):
     observation: ReputationPulseObservation | None = None
     public: int | None = OutputField(example_values=[1])
     pulse_source: str | None = OutputField(example_values=["web"])
-    references: str | None = OutputField(example_values=["Emotet_IOCs_2-25-19.csv"], cef_types=["url"])
+    references: list[str] | None = OutputField(example_values=["Emotet_IOCs_2-25-19.csv"], cef_types=["url"])
     related_indicator_is_active: int | None = OutputField(example_values=[0])
     related_indicator_type: str | None = OutputField(example_values=["IPv4"])
     subscriber_count: int | None = OutputField(example_values=[47])
-    tags: str | None = OutputField(example_values=["Emotet"])
-    targeted_countries: str | None = OutputField(example_values=["United States"])
+    tags: list[str] | None = OutputField(example_values=["Emotet"])
+    targeted_countries: list[str] | None = OutputField(example_values=["United States"])
     threat_hunter_has_agents: int | None = OutputField(example_values=[1])
     threat_hunter_scannable: bool | None = None
     upvotes_count: int | None = OutputField(example_values=[0])
@@ -585,11 +585,11 @@ class FileReputationPulseInfoReputationPulse(VendorSection):
     observation: PulseInfoReputationPulseObservation | None = None
     public: int | None = OutputField(example_values=[1])
     pulse_source: str | None = OutputField(example_values=["web"])
-    references: str | None = OutputField(example_values=["http://www.test-traffic-analysis.net/2016/04/27/index2.html"], cef_types=["url"])
+    references: list[str] | None = OutputField(example_values=["http://www.test-traffic-analysis.net/2016/04/27/index2.html"], cef_types=["url"])
     related_indicator_is_active: int | None = OutputField(example_values=[1])
     related_indicator_type: str | None = OutputField(example_values=["FileHash-SHA1"])
     subscriber_count: int | None = OutputField(example_values=[77949])
-    tags: str | None = OutputField(example_values=["Iran"])
+    tags: list[str] | None = OutputField(example_values=["Iran"])
     threat_hunter_has_agents: int | None = OutputField(example_values=[1])
     threat_hunter_scannable: bool | None = None
     upvotes_count: int | None = OutputField(example_values=[0])
@@ -697,7 +697,7 @@ class UrlReputationPulseInfoReputationPulse(VendorSection):
     observation: UrlReputationPulseInfoReputationPulseObservation | None = None
     public: int | None = OutputField(example_values=[1])
     pulse_source: str | None = OutputField(example_values=["web"])
-    references: str | None = OutputField(example_values=["https://test.abc.com/status/1098448852380725248"], cef_types=["url"])
+    references: list[str] | None = OutputField(example_values=["https://test.abc.com/status/1098448852380725248"], cef_types=["url"])
     related_indicator_is_active: int | None = OutputField(example_values=[1])
     related_indicator_type: str | None = OutputField(example_values=["URL"])
     subscriber_count: int | None = OutputField(example_values=[366])
