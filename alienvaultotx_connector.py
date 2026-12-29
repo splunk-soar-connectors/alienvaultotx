@@ -51,7 +51,9 @@ class AlienvaultOtxv2Connector(BaseConnector):
         if response_type_input not in response_type_list:
             return action_result.set_status(
                 phantom.APP_ERROR,
-                "Please provide a valid value of 'response type' parameter from the given list: {}".format(", ".join(response_type_list)),
+                "Please provide a valid value of 'response type' parameter from the given list: {}".format(
+                    ", ".join(response_type_list)
+                ),
             )
 
         return action_result.set_status(phantom.APP_SUCCESS)
@@ -88,7 +90,10 @@ class AlienvaultOtxv2Connector(BaseConnector):
             return RetVal(phantom.APP_SUCCESS, {})
 
         return RetVal(
-            action_result.set_status(phantom.APP_ERROR, f"Status code: {response.status_code}, Empty response and no information in the header"),
+            action_result.set_status(
+                phantom.APP_ERROR,
+                f"Status code: {response.status_code}, Empty response and no information in the header",
+            ),
             None,
         )
 
@@ -123,10 +128,17 @@ class AlienvaultOtxv2Connector(BaseConnector):
         # Try a json parse
         try:
             resp_json_unformatted = r.json()
-            resp_json = json.loads(json.dumps(resp_json_unformatted).replace("\\u0000", "\\\\u0000"))
+            resp_json = json.loads(
+                json.dumps(resp_json_unformatted).replace("\\u0000", "\\\\u0000")
+            )
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {error_message}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {error_message}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
@@ -137,7 +149,9 @@ class AlienvaultOtxv2Connector(BaseConnector):
             return RetVal(phantom.APP_ERROR, None)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -183,16 +197,29 @@ class AlienvaultOtxv2Connector(BaseConnector):
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         headers = {"X-OTX-API-KEY": self._api_key}
         self.save_progress(f"Connecting to endpoint: {url}")
         try:
-            r = request_func(url, headers=headers, verify=self._verify, timeout=OTX_DEFAULT_REQUEST_TIMEOUT_SECONDS, **kwargs)
+            r = request_func(
+                url,
+                headers=headers,
+                verify=self._verify,
+                timeout=OTX_DEFAULT_REQUEST_TIMEOUT_SECONDS,
+                **kwargs,
+            )
             self.save_progress("Retrieving Details")
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {error_message}"), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Error Connecting to server. Details: {error_message}"
+                ),
+                resp_json,
+            )
 
         return self._process_response(r, action_result)
 
@@ -217,13 +244,17 @@ class AlienvaultOtxv2Connector(BaseConnector):
 
         domain = param[OTX_JSON_DOMAIN]
         response_type = param.get(OTX_JSON_RESPONSE_TYPE, OTX_JSON_DEFAULT_RESPONSE)
-        ret_val = self._validate_response_type(action_result, response_type, OTX_RESPONSE_TYPE_DICT[action_id])
+        ret_val = self._validate_response_type(
+            action_result, response_type, OTX_RESPONSE_TYPE_DICT[action_id]
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         # Check if domain is valid
         if utils.is_domain(domain):
-            ret_val, response = self._make_rest_call(OTX_DOMAIN_REPUTATION_ENDPOINT.format(domain, response_type), action_result)
+            ret_val, response = self._make_rest_call(
+                OTX_DOMAIN_REPUTATION_ENDPOINT.format(domain, response_type), action_result
+            )
         else:
             return action_result.set_status(phantom.APP_ERROR, OTX_ERROR_MALFORMED_DOMAIN)
 
@@ -234,9 +265,13 @@ class AlienvaultOtxv2Connector(BaseConnector):
         action_result.add_data(response)
 
         summary = action_result.update_summary({})
-        summary[OTX_JSON_NUM_PULSES] = len(response.get(OTX_JSON_PULSE_INFO, {}).get(OTX_JSON_PULSES, []))
+        summary[OTX_JSON_NUM_PULSES] = len(
+            response.get(OTX_JSON_PULSE_INFO, {}).get(OTX_JSON_PULSES, [])
+        )
 
-        return action_result.set_status(phantom.APP_SUCCESS, "Successfully retrieved information for Domain")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Successfully retrieved information for Domain"
+        )
 
     def _is_ip(self, input_ip_address):
         """
@@ -260,18 +295,28 @@ class AlienvaultOtxv2Connector(BaseConnector):
 
         # Check and redirect to valid call for the address type
         if utils.is_ip(ip):
-            ret_val = self._validate_response_type(action_result, response_type, OTX_RESPONSE_TYPE_DICT[f"{action_id}_ipv4"])
+            ret_val = self._validate_response_type(
+                action_result, response_type, OTX_RESPONSE_TYPE_DICT[f"{action_id}_ipv4"]
+            )
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
             ret_val, response = self._make_rest_call(
-                OTX_IPV4_REPUTATION_ENDPOINT.format(ip, param.get(OTX_JSON_RESPONSE_TYPE, OTX_JSON_DEFAULT_RESPONSE)), action_result
+                OTX_IPV4_REPUTATION_ENDPOINT.format(
+                    ip, param.get(OTX_JSON_RESPONSE_TYPE, OTX_JSON_DEFAULT_RESPONSE)
+                ),
+                action_result,
             )
         elif self._is_ip(ip):
-            ret_val = self._validate_response_type(action_result, response_type, OTX_RESPONSE_TYPE_DICT[f"{action_id}_ipv6"])
+            ret_val = self._validate_response_type(
+                action_result, response_type, OTX_RESPONSE_TYPE_DICT[f"{action_id}_ipv6"]
+            )
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
             ret_val, response = self._make_rest_call(
-                OTX_IPV6_REPUTATION_ENDPOINT.format(ip, param.get(OTX_JSON_RESPONSE_TYPE, OTX_JSON_DEFAULT_RESPONSE)), action_result
+                OTX_IPV6_REPUTATION_ENDPOINT.format(
+                    ip, param.get(OTX_JSON_RESPONSE_TYPE, OTX_JSON_DEFAULT_RESPONSE)
+                ),
+                action_result,
             )
         else:
             return action_result.set_status(phantom.APP_ERROR, OTX_ERROR_MALFORMED_IP)
@@ -283,21 +328,29 @@ class AlienvaultOtxv2Connector(BaseConnector):
         action_result.add_data(response)
 
         summary = action_result.update_summary({})
-        summary[OTX_JSON_NUM_PULSES] = len(response.get(OTX_JSON_PULSE_INFO, {}).get(OTX_JSON_PULSES, []))
+        summary[OTX_JSON_NUM_PULSES] = len(
+            response.get(OTX_JSON_PULSE_INFO, {}).get(OTX_JSON_PULSES, [])
+        )
 
-        return action_result.set_status(phantom.APP_SUCCESS, "Successfully retrieved information for IP")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Successfully retrieved information for IP"
+        )
 
     def _handle_file_reputation(self, param, action_id):
         self.save_progress(f"In action handler for: {action_id}")
         action_result = self.add_action_result(ActionResult(dict(param)))
         file_hash = param[OTX_JSON_HASH]
         response_type = param.get(OTX_JSON_RESPONSE_TYPE, OTX_JSON_DEFAULT_RESPONSE)
-        ret_val = self._validate_response_type(action_result, response_type, OTX_RESPONSE_TYPE_DICT[action_id])
+        ret_val = self._validate_response_type(
+            action_result, response_type, OTX_RESPONSE_TYPE_DICT[action_id]
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         # make rest call
-        ret_val, response = self._make_rest_call(OTX_FILE_REPUTATION_ENDPOINT.format(file_hash, response_type), action_result)
+        ret_val, response = self._make_rest_call(
+            OTX_FILE_REPUTATION_ENDPOINT.format(file_hash, response_type), action_result
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -306,21 +359,29 @@ class AlienvaultOtxv2Connector(BaseConnector):
         action_result.add_data(response)
 
         summary = action_result.update_summary({})
-        summary[OTX_JSON_NUM_PULSES] = len(response.get(OTX_JSON_PULSE_INFO, {}).get(OTX_JSON_PULSES, []))
+        summary[OTX_JSON_NUM_PULSES] = len(
+            response.get(OTX_JSON_PULSE_INFO, {}).get(OTX_JSON_PULSES, [])
+        )
 
-        return action_result.set_status(phantom.APP_SUCCESS, "Successfully retrieved information for File")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Successfully retrieved information for File"
+        )
 
     def _handle_url_reputation(self, param, action_id):
         self.save_progress(f"In action handler for: {action_id}")
         action_result = self.add_action_result(ActionResult(dict(param)))
         url = quote(str(param[OTX_JSON_URL]), safe="")
         response_type = param.get(OTX_JSON_RESPONSE_TYPE, OTX_JSON_DEFAULT_RESPONSE)
-        ret_val = self._validate_response_type(action_result, response_type, OTX_RESPONSE_TYPE_DICT[action_id])
+        ret_val = self._validate_response_type(
+            action_result, response_type, OTX_RESPONSE_TYPE_DICT[action_id]
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         # make rest call
-        ret_val, response = self._make_rest_call(OTX_URL_REPUTATION_ENDPOINT.format(url, response_type), action_result)
+        ret_val, response = self._make_rest_call(
+            OTX_URL_REPUTATION_ENDPOINT.format(url, response_type), action_result
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -329,20 +390,29 @@ class AlienvaultOtxv2Connector(BaseConnector):
         action_result.add_data(response)
 
         summary = action_result.update_summary({})
-        summary[OTX_JSON_NUM_PULSES] = len(response.get(OTX_JSON_PULSE_INFO, {}).get(OTX_JSON_PULSES, []))
+        summary[OTX_JSON_NUM_PULSES] = len(
+            response.get(OTX_JSON_PULSE_INFO, {}).get(OTX_JSON_PULSES, [])
+        )
 
-        return action_result.set_status(phantom.APP_SUCCESS, "Successfully retrieved information for URL")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Successfully retrieved information for URL"
+        )
 
     def _handle_get_pulses(self, param, action_id):
         self.save_progress(f"In action handler for: {action_id}")
         action_result = self.add_action_result(ActionResult(dict(param)))
         pulse_id = str(param[OTX_JSON_PULSE_ID])
         if not re.fullmatch(r"[0-9a-fA-F]{24}", pulse_id):
-            return action_result.set_status(phantom.APP_ERROR, "Invalid pulse_id: expected a 24-character hexadecimal identifier")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "Invalid pulse_id: expected a 24-character hexadecimal identifier",
+            )
         pulse_id = quote(pulse_id, safe="")
 
         # make rest call
-        ret_val, response = self._make_rest_call(OTX_GET_PULSES_ENDPOINT.format(pulse_id), action_result)
+        ret_val, response = self._make_rest_call(
+            OTX_GET_PULSES_ENDPOINT.format(pulse_id), action_result
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -420,7 +490,9 @@ if __name__ == "__main__":
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
@@ -452,7 +524,13 @@ if __name__ == "__main__":
             headers["Referer"] = login_url
 
             print("Logging into Platform to get the session id")
-            r2 = requests.post(login_url, verify=verify, data=data, headers=headers, timeout=OTX_DEFAULT_REQUEST_TIMEOUT_SECONDS)
+            r2 = requests.post(
+                login_url,
+                verify=verify,
+                data=data,
+                headers=headers,
+                timeout=OTX_DEFAULT_REQUEST_TIMEOUT_SECONDS,
+            )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
             print(f"Unable to get session id from the platfrom. Error: {e!s}")
