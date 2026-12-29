@@ -19,8 +19,8 @@
     "utctime_updated": "2026-08-04T00:09:03.683998Z",
     "package_name": "phantom_alienvaultotx",
     "main_module": "alienvaultotx_connector.py",
-    "min_phantom_version": "5.5.0",
-    "python_version": "3.9, 3.13",
+    "min_phantom_version": "7.0.0",
+    "python_version": "3.13",
     "fips_compliant": true,
     "latest_tested_versions": [
         "Cloud, API v1 otx.alienvault.com/api/v1/, March 31 2023"
@@ -7569,9 +7569,6 @@
             "versions": "EQ(*)"
         }
     ],
-    "pip39_dependencies": {
-        "wheel": []
-    },
     "pip313_dependencies": {
         "wheel": []
     }
