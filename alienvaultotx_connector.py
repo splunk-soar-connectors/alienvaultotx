@@ -26,7 +26,7 @@ from bs4 import BeautifulSoup
 from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
-from alienvaultotx_consts import *
+import alienvaultotx_consts as consts
 
 
 class RetVal(tuple):
@@ -66,7 +66,7 @@ class AlienvaultOtxv2Connector(BaseConnector):
 
         self.error_print("Traceback: ", e)
         error_code = None
-        error_message = OTX_ERROR_MESSAGE_UNAVAILABLE
+        error_message = consts.OTX_ERROR_MESSAGE_UNAVAILABLE
 
         try:
             if hasattr(e, "args"):
@@ -117,7 +117,7 @@ class AlienvaultOtxv2Connector(BaseConnector):
         self.debug_print(f"Response from Server: {message}")
 
         # Accounting for incorrect API response
-        if self.get_action_identifier() == OTX_DOMAIN_REPUTATION_ACTION:
+        if self.get_action_identifier() == consts.OTX_DOMAIN_REPUTATION_ACTION:
             message = "Parameter 'domain' failed validation"
         else:
             message = message.replace("{", "{{").replace("}", "}}")
@@ -144,8 +144,8 @@ class AlienvaultOtxv2Connector(BaseConnector):
         if 200 <= r.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
-        if self.get_action_identifier() == OTX_GET_PULSES_ACTION and r.status_code == 404:
-            action_result.set_status(phantom.APP_SUCCESS, OTX_ERROR_NO_PULSE_FOUND)
+        if self.get_action_identifier() == consts.OTX_GET_PULSES_ACTION and r.status_code == 404:
+            action_result.set_status(phantom.APP_SUCCESS, consts.OTX_ERROR_NO_PULSE_FOUND)
             return RetVal(phantom.APP_ERROR, None)
 
         # You should process the error returned in the json
@@ -208,7 +208,7 @@ class AlienvaultOtxv2Connector(BaseConnector):
                 url,
                 headers=headers,
                 verify=self._verify,
-                timeout=OTX_DEFAULT_REQUEST_TIMEOUT_SECONDS,
+                timeout=consts.OTX_DEFAULT_REQUEST_TIMEOUT_SECONDS,
                 **kwargs,
             )
             self.save_progress("Retrieving Details")
@@ -228,24 +228,24 @@ class AlienvaultOtxv2Connector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         # make rest call
-        ret_val, _ = self._make_rest_call(OTX_TEST_CONNECTIVITY_ENDPOINT, action_result)
+        ret_val, _ = self._make_rest_call(consts.OTX_TEST_CONNECTIVITY_ENDPOINT, action_result)
 
         if phantom.is_fail(ret_val):
-            self.save_progress(OTX_ERROR_CONNECTIVITY_TEST)
+            self.save_progress(consts.OTX_ERROR_CONNECTIVITY_TEST)
             return action_result.get_status()
 
         # Return success
-        self.save_progress(OTX_SUCC_CONNECTIVITY_TEST)
+        self.save_progress(consts.OTX_SUCC_CONNECTIVITY_TEST)
         return action_result.set_status(phantom.APP_SUCCESS)
 
     def _handle_domain_reputation(self, param, action_id):
         self.save_progress(f"In action handler for: {action_id}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        domain = param[OTX_JSON_DOMAIN]
-        response_type = param.get(OTX_JSON_RESPONSE_TYPE, OTX_JSON_DEFAULT_RESPONSE)
+        domain = param[consts.OTX_JSON_DOMAIN]
+        response_type = param.get(consts.OTX_JSON_RESPONSE_TYPE, consts.OTX_JSON_DEFAULT_RESPONSE)
         ret_val = self._validate_response_type(
-            action_result, response_type, OTX_RESPONSE_TYPE_DICT[action_id]
+            action_result, response_type, consts.OTX_RESPONSE_TYPE_DICT[action_id]
         )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -253,10 +253,10 @@ class AlienvaultOtxv2Connector(BaseConnector):
         # Check if domain is valid
         if utils.is_domain(domain):
             ret_val, response = self._make_rest_call(
-                OTX_DOMAIN_REPUTATION_ENDPOINT.format(domain, response_type), action_result
+                consts.OTX_DOMAIN_REPUTATION_ENDPOINT.format(domain, response_type), action_result
             )
         else:
-            return action_result.set_status(phantom.APP_ERROR, OTX_ERROR_MALFORMED_DOMAIN)
+            return action_result.set_status(phantom.APP_ERROR, consts.OTX_ERROR_MALFORMED_DOMAIN)
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -265,8 +265,8 @@ class AlienvaultOtxv2Connector(BaseConnector):
         action_result.add_data(response)
 
         summary = action_result.update_summary({})
-        summary[OTX_JSON_NUM_PULSES] = len(
-            response.get(OTX_JSON_PULSE_INFO, {}).get(OTX_JSON_PULSES, [])
+        summary[consts.OTX_JSON_NUM_PULSES] = len(
+            response.get(consts.OTX_JSON_PULSE_INFO, {}).get(consts.OTX_JSON_PULSES, [])
         )
 
         return action_result.set_status(
@@ -290,36 +290,36 @@ class AlienvaultOtxv2Connector(BaseConnector):
     def _handle_ip_reputation(self, param, action_id):
         self.save_progress(f"In action handler for: {action_id}")
         action_result = self.add_action_result(ActionResult(dict(param)))
-        ip = param[OTX_JSON_IP]
-        response_type = param.get(OTX_JSON_RESPONSE_TYPE, OTX_JSON_DEFAULT_RESPONSE)
+        ip = param[consts.OTX_JSON_IP]
+        response_type = param.get(consts.OTX_JSON_RESPONSE_TYPE, consts.OTX_JSON_DEFAULT_RESPONSE)
 
         # Check and redirect to valid call for the address type
         if utils.is_ip(ip):
             ret_val = self._validate_response_type(
-                action_result, response_type, OTX_RESPONSE_TYPE_DICT[f"{action_id}_ipv4"]
+                action_result, response_type, consts.OTX_RESPONSE_TYPE_DICT[f"{action_id}_ipv4"]
             )
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
             ret_val, response = self._make_rest_call(
-                OTX_IPV4_REPUTATION_ENDPOINT.format(
-                    ip, param.get(OTX_JSON_RESPONSE_TYPE, OTX_JSON_DEFAULT_RESPONSE)
+                consts.OTX_IPV4_REPUTATION_ENDPOINT.format(
+                    ip, param.get(consts.OTX_JSON_RESPONSE_TYPE, consts.OTX_JSON_DEFAULT_RESPONSE)
                 ),
                 action_result,
             )
         elif self._is_ip(ip):
             ret_val = self._validate_response_type(
-                action_result, response_type, OTX_RESPONSE_TYPE_DICT[f"{action_id}_ipv6"]
+                action_result, response_type, consts.OTX_RESPONSE_TYPE_DICT[f"{action_id}_ipv6"]
             )
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
             ret_val, response = self._make_rest_call(
-                OTX_IPV6_REPUTATION_ENDPOINT.format(
-                    ip, param.get(OTX_JSON_RESPONSE_TYPE, OTX_JSON_DEFAULT_RESPONSE)
+                consts.OTX_IPV6_REPUTATION_ENDPOINT.format(
+                    ip, param.get(consts.OTX_JSON_RESPONSE_TYPE, consts.OTX_JSON_DEFAULT_RESPONSE)
                 ),
                 action_result,
             )
         else:
-            return action_result.set_status(phantom.APP_ERROR, OTX_ERROR_MALFORMED_IP)
+            return action_result.set_status(phantom.APP_ERROR, consts.OTX_ERROR_MALFORMED_IP)
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -328,8 +328,8 @@ class AlienvaultOtxv2Connector(BaseConnector):
         action_result.add_data(response)
 
         summary = action_result.update_summary({})
-        summary[OTX_JSON_NUM_PULSES] = len(
-            response.get(OTX_JSON_PULSE_INFO, {}).get(OTX_JSON_PULSES, [])
+        summary[consts.OTX_JSON_NUM_PULSES] = len(
+            response.get(consts.OTX_JSON_PULSE_INFO, {}).get(consts.OTX_JSON_PULSES, [])
         )
 
         return action_result.set_status(
@@ -339,17 +339,17 @@ class AlienvaultOtxv2Connector(BaseConnector):
     def _handle_file_reputation(self, param, action_id):
         self.save_progress(f"In action handler for: {action_id}")
         action_result = self.add_action_result(ActionResult(dict(param)))
-        file_hash = param[OTX_JSON_HASH]
-        response_type = param.get(OTX_JSON_RESPONSE_TYPE, OTX_JSON_DEFAULT_RESPONSE)
+        file_hash = param[consts.OTX_JSON_HASH]
+        response_type = param.get(consts.OTX_JSON_RESPONSE_TYPE, consts.OTX_JSON_DEFAULT_RESPONSE)
         ret_val = self._validate_response_type(
-            action_result, response_type, OTX_RESPONSE_TYPE_DICT[action_id]
+            action_result, response_type, consts.OTX_RESPONSE_TYPE_DICT[action_id]
         )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         # make rest call
         ret_val, response = self._make_rest_call(
-            OTX_FILE_REPUTATION_ENDPOINT.format(file_hash, response_type), action_result
+            consts.OTX_FILE_REPUTATION_ENDPOINT.format(file_hash, response_type), action_result
         )
 
         if phantom.is_fail(ret_val):
@@ -359,8 +359,8 @@ class AlienvaultOtxv2Connector(BaseConnector):
         action_result.add_data(response)
 
         summary = action_result.update_summary({})
-        summary[OTX_JSON_NUM_PULSES] = len(
-            response.get(OTX_JSON_PULSE_INFO, {}).get(OTX_JSON_PULSES, [])
+        summary[consts.OTX_JSON_NUM_PULSES] = len(
+            response.get(consts.OTX_JSON_PULSE_INFO, {}).get(consts.OTX_JSON_PULSES, [])
         )
 
         return action_result.set_status(
@@ -370,17 +370,17 @@ class AlienvaultOtxv2Connector(BaseConnector):
     def _handle_url_reputation(self, param, action_id):
         self.save_progress(f"In action handler for: {action_id}")
         action_result = self.add_action_result(ActionResult(dict(param)))
-        url = quote(str(param[OTX_JSON_URL]), safe="")
-        response_type = param.get(OTX_JSON_RESPONSE_TYPE, OTX_JSON_DEFAULT_RESPONSE)
+        url = quote(str(param[consts.OTX_JSON_URL]), safe="")
+        response_type = param.get(consts.OTX_JSON_RESPONSE_TYPE, consts.OTX_JSON_DEFAULT_RESPONSE)
         ret_val = self._validate_response_type(
-            action_result, response_type, OTX_RESPONSE_TYPE_DICT[action_id]
+            action_result, response_type, consts.OTX_RESPONSE_TYPE_DICT[action_id]
         )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         # make rest call
         ret_val, response = self._make_rest_call(
-            OTX_URL_REPUTATION_ENDPOINT.format(url, response_type), action_result
+            consts.OTX_URL_REPUTATION_ENDPOINT.format(url, response_type), action_result
         )
 
         if phantom.is_fail(ret_val):
@@ -390,8 +390,8 @@ class AlienvaultOtxv2Connector(BaseConnector):
         action_result.add_data(response)
 
         summary = action_result.update_summary({})
-        summary[OTX_JSON_NUM_PULSES] = len(
-            response.get(OTX_JSON_PULSE_INFO, {}).get(OTX_JSON_PULSES, [])
+        summary[consts.OTX_JSON_NUM_PULSES] = len(
+            response.get(consts.OTX_JSON_PULSE_INFO, {}).get(consts.OTX_JSON_PULSES, [])
         )
 
         return action_result.set_status(
@@ -401,7 +401,7 @@ class AlienvaultOtxv2Connector(BaseConnector):
     def _handle_get_pulses(self, param, action_id):
         self.save_progress(f"In action handler for: {action_id}")
         action_result = self.add_action_result(ActionResult(dict(param)))
-        pulse_id = str(param[OTX_JSON_PULSE_ID])
+        pulse_id = str(param[consts.OTX_JSON_PULSE_ID])
         if not re.fullmatch(r"[0-9a-fA-F]{24}", pulse_id):
             return action_result.set_status(
                 phantom.APP_ERROR,
@@ -411,7 +411,7 @@ class AlienvaultOtxv2Connector(BaseConnector):
 
         # make rest call
         ret_val, response = self._make_rest_call(
-            OTX_GET_PULSES_ENDPOINT.format(pulse_id), action_result
+            consts.OTX_GET_PULSES_ENDPOINT.format(pulse_id), action_result
         )
 
         if phantom.is_fail(ret_val):
@@ -421,7 +421,7 @@ class AlienvaultOtxv2Connector(BaseConnector):
         action_result.add_data(response)
 
         summary = action_result.update_summary({})
-        summary[OTX_JSON_NUM_INDICATORS] = len(response.get(OTX_JSON_INDICATORS, []))
+        summary[consts.OTX_JSON_NUM_INDICATORS] = len(response.get(consts.OTX_JSON_INDICATORS, []))
 
         return action_result.set_status(phantom.APP_SUCCESS)
 
@@ -433,22 +433,22 @@ class AlienvaultOtxv2Connector(BaseConnector):
 
         self.debug_print("action_id", action_id)
 
-        if action_id == OTX_TEST_CONNECTIVITY_ACTION:
+        if action_id == consts.OTX_TEST_CONNECTIVITY_ACTION:
             ret_val = self._handle_test_connectivity(param, action_id)
 
-        elif action_id == OTX_DOMAIN_REPUTATION_ACTION:
+        elif action_id == consts.OTX_DOMAIN_REPUTATION_ACTION:
             ret_val = self._handle_domain_reputation(param, action_id)
 
-        elif action_id == OTX_IP_REPUTATION_ACTION:
+        elif action_id == consts.OTX_IP_REPUTATION_ACTION:
             ret_val = self._handle_ip_reputation(param, action_id)
 
-        elif action_id == OTX_FILE_REPUTATION_ACTION:
+        elif action_id == consts.OTX_FILE_REPUTATION_ACTION:
             ret_val = self._handle_file_reputation(param, action_id)
 
-        elif action_id == OTX_URL_REPUTATION_ACTION:
+        elif action_id == consts.OTX_URL_REPUTATION_ACTION:
             ret_val = self._handle_url_reputation(param, action_id)
 
-        elif action_id == OTX_GET_PULSES_ACTION:
+        elif action_id == consts.OTX_GET_PULSES_ACTION:
             ret_val = self._handle_get_pulses(param, action_id)
 
         return ret_val
@@ -463,8 +463,8 @@ class AlienvaultOtxv2Connector(BaseConnector):
         # get the asset config
         config = self.get_config()
 
-        self._base_url = OTX_BASE_URL
-        self._api_key = config.get(OTX_JSON_API_KEY)
+        self._base_url = consts.OTX_BASE_URL
+        self._api_key = config.get(consts.OTX_JSON_API_KEY)
         self._verify = config.get("verify_server_cert", True)
 
         self.set_validator("ipv6", self._is_ip)
@@ -511,7 +511,9 @@ if __name__ == "__main__":
         login_url = f"{BaseConnector._get_phantom_base_url()}login"
         try:
             print("Accessing the Login page")
-            r = requests.get(login_url, verify=verify, timeout=OTX_DEFAULT_REQUEST_TIMEOUT_SECONDS)
+            r = requests.get(
+                login_url, verify=verify, timeout=consts.OTX_DEFAULT_REQUEST_TIMEOUT_SECONDS
+            )
             csrftoken = r.cookies["csrftoken"]
 
             data = dict()
@@ -529,7 +531,7 @@ if __name__ == "__main__":
                 verify=verify,
                 data=data,
                 headers=headers,
-                timeout=OTX_DEFAULT_REQUEST_TIMEOUT_SECONDS,
+                timeout=consts.OTX_DEFAULT_REQUEST_TIMEOUT_SECONDS,
             )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
